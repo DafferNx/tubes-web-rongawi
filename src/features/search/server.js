@@ -1,1 +1,1 @@
-export { searchMockRecipes } from './api/searchMockRecipes';
+export { searchExternalRecipes } from './api/searchExternalRecipes';

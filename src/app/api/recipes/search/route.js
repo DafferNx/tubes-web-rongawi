@@ -1,1 +1,1 @@
-export { searchMockRecipes as GET } from '@/features/search/server';
+export { searchExternalRecipes as GET } from '@/features/search/server';

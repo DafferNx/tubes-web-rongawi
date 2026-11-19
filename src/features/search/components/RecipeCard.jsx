@@ -16,12 +16,13 @@ export default function RecipeCard({ recipe, href }) {
     { path: 'M21 11.5a8.5 8.5 0 0 1-8.5 8.5 9 9 0 0 1-3.8-.8L3 21l1.8-5.7a8.5 8.5 0 1 1 16.2-3.8Z', value: comments, label: 'komentar' },
     { path: 'M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6-10-6-10-6Zm13 0a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z', value: views.toLocaleString('id-ID'), label: 'dilihat' },
   ];
+  const visibleStats = recipe.source ? stats.slice(0, 1) : stats;
 
   const imageUrl = recipe.image?.startsWith('http')
     ? recipe.image
     : `https://images.unsplash.com/${recipe.image}?auto=format&fit=crop&w=640&h=420&q=80`;
 
-  const targetHref = href ?? `/recipe-detail/${recipe.id}`;
+  const targetHref = href ?? (recipe.source ? null : `/recipe-detail/${recipe.id}`);
 
   const cardElement = (
     <Card className={`flex h-full flex-col overflow-hidden transition-all duration-200 ${targetHref ? 'cursor-pointer hover:-translate-y-1 hover:shadow-md' : ''}`}>
@@ -57,7 +58,7 @@ export default function RecipeCard({ recipe, href }) {
         )}
       </CardContent>
       <ul className="flex flex-wrap gap-x-4 gap-y-1 border-t border-green-100 bg-green-50/60 px-4 py-3 text-xs text-green-950">
-        {stats.map(({ path, value, label }) => (
+        {visibleStats.map(({ path, value, label }) => (
           <li key={label} className="inline-flex items-center gap-1.5">
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"
               strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="size-4 shrink-0 text-green-700">

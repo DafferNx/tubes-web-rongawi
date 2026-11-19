@@ -49,7 +49,7 @@ export default function RecipeCarousel({ recipes, onSearch }) {
               {/* shadcn Card: foto dan ringkasan resep. */}
               <Card className="overflow-hidden sm:grid sm:grid-cols-2">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={`https://images.unsplash.com/${recipe.image}?auto=format&fit=crop&w=800&h=450&q=80`}
+                <img src={recipe.image?.startsWith('http') ? recipe.image : `https://images.unsplash.com/${recipe.image}?auto=format&fit=crop&w=800&h=450&q=80`}
                   alt="" className="aspect-[2/1] w-full object-cover sm:aspect-auto sm:h-52" />
                 <CardContent className="flex flex-col justify-center sm:px-7">
                   <p className="text-xs font-bold uppercase tracking-widest text-green-800">Inspirasi masak</p>
