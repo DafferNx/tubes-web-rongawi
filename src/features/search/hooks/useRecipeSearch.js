@@ -19,7 +19,7 @@ export function useRecipeSearch() {
         if (controller.signal.aborted) return;
         const message = error.response?.status === 400
           ? 'Kata kunci atau kategori tidak valid.'
-          : getErrorMessage(error);
+          : error.response?.data?.message || getErrorMessage(error);
         setResult({ message });
       }
     }, 250);
