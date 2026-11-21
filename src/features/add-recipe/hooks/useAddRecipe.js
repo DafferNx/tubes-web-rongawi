@@ -42,7 +42,7 @@ export function useAddRecipe() {
     }
   }, []);
 
-  // Ambil data kategori 
+  // Ambil data kategori
   useEffect(() => {
     let isActive = true;
     getCategories()
@@ -141,20 +141,23 @@ export function useAddRecipe() {
     }
   };
 
-  // Kirim data resep ke API
+  // Kirim data resep ke API DummyJSON
   const submitRecipe = async () => {
     if (!validateForm()) return;
 
     const recipeData = {
+      name: title.trim(),
       title: title.trim(),
       category,
       description: desc.trim(),
       ingredients: ingredient.map((item) => item.trim()).filter(Boolean),
+      instructions: steps.map((item) => item.trim()).filter(Boolean),
       steps: steps.map((item) => item.trim()).filter(Boolean),
       photoName: image ? image.name : null,
       createdAt: new Date().toISOString(),
     };
 
+    setMessage('');
     setLoading(true);
     try {
       await saveRecipe(recipeData);

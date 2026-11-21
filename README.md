@@ -78,7 +78,7 @@ Password: user123
 
 - **Pencarian:** Axios mengambil data langsung dari `https://dummyjson.com/recipes/search`. Filter kategori menggunakan `mealType` dari respons API. Endpoint internal `/api/recipes/search` juga tersedia untuk meneruskan pencarian ke sumber yang sama.
 - **Beranda dan detail:** masih memakai data JSON lokal melalui route API Next.js. Kartu hasil pencarian eksternal belum dihubungkan ke halaman detail lokal karena sumber datanya berbeda.
-- **Tambah resep:** mengirim POST ke `https://jsonplaceholder.typicode.com/posts`. Pengiriman ini berupa simulasi dan tidak menambahkan resep secara permanen ke daftar pencarian atau profil. Gambar hanya dipreview; data yang dikirim berisi nama file.
+- **Tambah resep:** mengirim POST ke `https://dummyjson.com/recipes/add`. Pengiriman ini berupa simulasi dan tidak menambahkan resep secara permanen ke daftar pencarian atau profil. Gambar hanya dipreview; data yang dikirim berisi nama file.
 - **Login dan register:** menggunakan API mock. Register belum menambahkan akun ke daftar pengguna login dan belum tersedia autentikasi untuk produksi.
 - **Profil:** menggunakan data contoh di halaman. Perubahan edit dan hapus akan kembali seperti semula setelah halaman dimuat ulang.
 - **Komentar:** tersimpan sementara di memori server dan akan direset ketika server dimulai ulang.

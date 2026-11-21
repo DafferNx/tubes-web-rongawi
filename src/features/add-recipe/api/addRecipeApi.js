@@ -1,6 +1,6 @@
 import { axiosClient } from '@/shared/lib/axiosClient';
 
-const API_URL = 'https://jsonplaceholder.typicode.com/posts';
+const API_URL = 'https://dummyjson.com/recipes/add';
 
 // Ambil daftar kategori (GET)
 export async function getCategories() {
@@ -8,7 +8,7 @@ export async function getCategories() {
   return response.data;
 }
 
-// Simpan resep baru (POST)
+// Simpan resep baru ke DummyJSON (POST)
 export async function saveRecipe(recipeData) {
   const response = await axiosClient.post(API_URL, recipeData);
   return response.data;

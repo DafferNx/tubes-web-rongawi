@@ -36,14 +36,14 @@ export function AddRecipeForm() {
   return (
     <section
       aria-labelledby="add-recipe-heading"
-      className="mx-auto mt-10 mb-12 max-w-2xl rounded-xl border border-gray-100 bg-white p-8 text-gray-800 shadow-lg"
+      className="mx-4 sm:mx-auto mt-6 sm:mt-10 mb-12 max-w-xl md:max-w-2xl lg:max-w-3xl rounded-xl border border-gray-100 bg-white p-5 sm:p-8 lg:p-10 text-gray-800 shadow-lg"
     >
       <header className="mb-6">
         <Link
           href="/"
           aria-label="Kembali ke Beranda"
           title="Kembali"
-          className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-green-800 text-green-800 transition-colors hover:bg-green-800 hover:text-white"
+          className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-green-800 text-green-800 transition-colors hover:bg-green-800 hover:text-white focus:ring-2 focus:ring-green-800 outline-none"
         >
           <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -58,7 +58,7 @@ export function AddRecipeForm() {
           </svg>
         </Link>
 
-        <h1 id="add-recipe-heading" className="pb-2 text-center text-3xl font-bold text-green-800">
+        <h1 id="add-recipe-heading" className="pb-2 text-center text-2xl sm:text-3xl font-bold text-green-800">
           Tambah Resep
         </h1>
       </header>
@@ -66,67 +66,69 @@ export function AddRecipeForm() {
       <ErrorAlert message={categoryError} onRetry={loadCategories} />
 
       <form onSubmit={handleSubmit} noValidate className="space-y-6">
-        <div>
-          <label htmlFor="title" className="mb-1.5 block font-semibold text-gray-800">
-            Judul <span className="text-red-500">*</span>
-          </label>
-          <input
-            type="text"
-            id="title"
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            aria-invalid={Boolean(errors.title)}
-            aria-describedby={errors.title ? 'title-error' : undefined}
-            className={`w-full rounded-md border p-2.5 text-gray-700 outline-none transition-all focus:ring-2 ${
-              errors.title
-                ? 'border-red-400 focus:border-red-600 focus:ring-red-200'
-                : 'border-gray-300 focus:border-green-800 focus:ring-green-800'
-            }`}
-            placeholder="Contoh: Nasi Goreng Spesial"
-          />
-          {errors.title && (
-            <p id="title-error" role="alert" className="mt-1 text-xs font-medium text-red-600">
-              {errors.title}
-            </p>
-          )}
-        </div>
-
-        <div>
-          <label htmlFor="category" className="mb-1.5 block font-semibold text-gray-800">
-            Kategori Masakan <span className="text-red-500">*</span>
-          </label>
-
-          {isLoadingCategories ? (
-            <div
-              role="status"
-              aria-label="Memuat daftar kategori"
-              className="h-11 w-full animate-pulse rounded-md bg-gray-200"
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+          <div>
+            <label htmlFor="title" className="mb-1.5 block font-semibold text-gray-800">
+              Judul <span className="text-red-500">*</span>
+            </label>
+            <input
+              type="text"
+              id="title"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              aria-invalid={Boolean(errors.title)}
+              aria-describedby={errors.title ? 'title-error' : undefined}
+              className={`w-full rounded-md border p-2.5 text-gray-700 outline-none transition-all focus:ring-2 ${
+                errors.title
+                  ? 'border-red-400 focus:border-red-600 focus:ring-red-200'
+                  : 'border-gray-300 focus:border-green-800 focus:ring-green-800'
+              }`}
+              placeholder="Contoh: Nasi Goreng Spesial"
             />
-          ) : (
-            <select
-              id="category"
-              value={category}
-              onChange={(e) => setCategory(e.target.value)}
-              disabled={categories.length === 0}
-              className="w-full rounded-md border border-gray-300 bg-white p-2.5 text-gray-700 outline-none transition-all focus:border-green-800 focus:ring-2 focus:ring-green-800 disabled:bg-gray-100"
-            >
-              {categories.length === 0 ? (
-                <option value="">Kategori tidak tersedia</option>
-              ) : (
-                categories.map((item) => (
-                  <option key={item.id} value={item.name}>
-                    {item.name}
-                  </option>
-                ))
-              )}
-            </select>
-          )}
+            {errors.title && (
+              <p id="title-error" role="alert" className="mt-1 text-xs font-medium text-red-600">
+                {errors.title}
+              </p>
+            )}
+          </div>
 
-          {errors.category && (
-            <p role="alert" className="mt-1 text-xs font-medium text-red-600">
-              {errors.category}
-            </p>
-          )}
+          <div>
+            <label htmlFor="category" className="mb-1.5 block font-semibold text-gray-800">
+              Kategori Masakan <span className="text-red-500">*</span>
+            </label>
+
+            {isLoadingCategories ? (
+              <div
+                role="status"
+                aria-label="Memuat daftar kategori"
+                className="h-11 w-full animate-pulse rounded-md bg-gray-200"
+              />
+            ) : (
+              <select
+                id="category"
+                value={category}
+                onChange={(e) => setCategory(e.target.value)}
+                disabled={categories.length === 0}
+                className="w-full rounded-md border border-gray-300 bg-white p-2.5 text-gray-700 outline-none transition-all focus:border-green-800 focus:ring-2 focus:ring-green-800 disabled:bg-gray-100"
+              >
+                {categories.length === 0 ? (
+                  <option value="">Kategori tidak tersedia</option>
+                ) : (
+                  categories.map((item) => (
+                    <option key={item.id} value={item.name}>
+                      {item.name}
+                    </option>
+                  ))
+                )}
+              </select>
+            )}
+
+            {errors.category && (
+              <p role="alert" className="mt-1 text-xs font-medium text-red-600">
+                {errors.category}
+              </p>
+            )}
+          </div>
         </div>
 
         <div>
@@ -180,7 +182,7 @@ export function AddRecipeForm() {
             id="photo"
             accept="image/*"
             onChange={handleImg}
-            className="block w-full cursor-pointer rounded-md border border-gray-300 text-sm text-gray-600 transition-all file:mr-4 file:cursor-pointer file:border-0 file:bg-green-50 file:px-4 file:py-2.5 file:text-sm file:font-semibold file:text-green-800 hover:file:bg-green-100"
+            className="block w-full cursor-pointer rounded-md border border-gray-300 text-sm text-gray-600 transition-all file:mr-4 file:cursor-pointer file:border-0 file:bg-green-50 file:px-4 file:py-2.5 file:text-sm file:font-semibold file:text-green-800 hover:file:bg-green-100 focus:ring-2 focus:ring-green-800 outline-none"
           />
 
           {errors.photo && (
@@ -190,22 +192,22 @@ export function AddRecipeForm() {
           )}
 
           {previewImg && (
-            <div className="mt-4">
-              <span className="mb-2 block text-sm text-gray-500">Pratinjau Foto:</span>
+            <figure className="mt-4">
+              <figcaption className="mb-2 block text-sm text-gray-500">Pratinjau Foto:</figcaption>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={previewImg}
                 alt="Preview Foto Resep"
-                className="max-h-64 w-full rounded-lg border border-gray-200 object-cover shadow-sm"
+                className="max-h-56 sm:max-h-64 md:max-h-72 w-full rounded-lg border border-gray-200 object-cover shadow-sm"
               />
-            </div>
+            </figure>
           )}
         </div>
 
         <button
           type="submit"
           disabled={isLoading}
-          className="mt-8 w-full rounded-md bg-green-800 p-3.5 text-lg font-bold text-white shadow-md transition-colors hover:bg-green-900 disabled:cursor-wait disabled:opacity-70"
+          className="mt-8 w-full rounded-md bg-green-800 p-3.5 text-base sm:text-lg font-bold text-white shadow-md transition-colors hover:bg-green-900 focus:ring-2 focus:ring-green-800 focus:ring-offset-2 outline-none disabled:cursor-wait disabled:opacity-70"
         >
           {isLoading ? 'Menambahkan Resep...' : 'Simpan Resep'}
         </button>
