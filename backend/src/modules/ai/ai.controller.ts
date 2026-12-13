@@ -1,6 +1,7 @@
 import { Body, Controller, HttpCode, HttpStatus, Post } from '@nestjs/common';
 import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { AiService } from './ai.service';
+import { DailyMenuDto } from './dto/daily-menu.dto';
 import { ParseRecipeDto } from './dto/parse-recipe.dto';
 import { SuggestIngredientsDto } from './dto/suggest-ingredients.dto';
 
@@ -31,5 +32,20 @@ export class AiController {
   @ApiResponse({ status: 502, description: 'Gagal memproses respons dari Groq AI.' })
   parseRecipe(@Body() dto: ParseRecipeDto) {
     return this.aiService.parseRecipe(dto.rawText);
+  }
+
+  @Post('daily-menu')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Rekomendasi menu sarapan, makan siang, dan makan malam hari ini menggunakan Groq AI',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Rekomendasi menu harian berhasil dibuat.',
+  })
+  @ApiResponse({ status: 400, description: 'Input preferensi menu tidak valid.' })
+  @ApiResponse({ status: 502, description: 'Gagal memproses rekomendasi menu dari Groq AI.' })
+  dailyMenu(@Body() dto: DailyMenuDto) {
+    return this.aiService.generateDailyMenu(dto?.preference);
   }
 }

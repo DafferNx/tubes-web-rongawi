@@ -8,6 +8,7 @@ import { AiService } from './ai.service';
 describe('AiService', () => {
   let service: AiService;
   const query = jest.fn();
+  const findManyRecipes = jest.fn();
 
   const mockConfigService = {
     get: jest.fn(),
@@ -21,7 +22,10 @@ describe('AiService', () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         AiService,
-        { provide: PrismaService, useValue: { $queryRaw: query } },
+        {
+          provide: PrismaService,
+          useValue: { $queryRaw: query, recipe: { findMany: findManyRecipes } },
+        },
         { provide: ConfigService, useValue: mockConfigService },
         { provide: CategoriesService, useValue: mockCategoriesService },
       ],
@@ -99,5 +103,74 @@ describe('AiService', () => {
     expect(result.category).toBe('Makanan Utama');
     expect(result.ingredients).toHaveLength(3);
     expect(result.steps).toHaveLength(2);
+  });
+
+  describe('generateDailyMenu', () => {
+    it('should return breakfast, lunch, and dinner recommendations and match existing recipes', async () => {
+      mockConfigService.get.mockReturnValue('fake-groq-key');
+      findManyRecipes.mockResolvedValue([
+        { id: 7, title: 'Nasi Goreng Kampung' },
+      ]);
+
+      const mockMenu = {
+        summary: 'Menu rumahan praktis dan bergizi seimbang untuk hari ini.',
+        breakfast: {
+          name: 'Nasi Goreng Kampung',
+          description: 'Nasi goreng gurih dengan telur mata sapi dan lalapan.',
+          cookingTime: '15 menit',
+          reason: 'Cepat dibuat dan mengenyangkan di pagi hari.',
+        },
+        lunch: {
+          name: 'Soto Ayam Lamongan',
+          description: 'Soto ayam berkuah kuning hangat dengan koya.',
+          cookingTime: '40 menit',
+          reason: 'Kaya protein dan menyegarkan untuk makan siang.',
+        },
+        dinner: {
+          name: 'Capcay Kuah Sayur',
+          description: 'Tumis aneka sayuran segar dengan kuah gurih ringan.',
+          cookingTime: '20 menit',
+          reason: 'Ringan di lambung dan tinggi serat untuk malam hari.',
+        },
+      };
+
+      jest.spyOn(global, 'fetch').mockResolvedValue(
+        Response.json({
+          choices: [{ message: { content: JSON.stringify(mockMenu) } }],
+        }),
+      );
+
+      const result = await service.generateDailyMenu('praktis dan sehat');
+
+      expect(result.summary).toBe(mockMenu.summary);
+      expect(result.breakfast.name).toBe('Nasi Goreng Kampung');
+      expect(result.breakfast.matchedRecipeId).toBe(7);
+      expect(result.lunch.name).toBe('Soto Ayam Lamongan');
+      expect(result.lunch.matchedRecipeId).toBeNull();
+      expect(result.dinner.name).toBe('Capcay Kuah Sayur');
+    });
+
+    it('should throw BadGatewayException if AI daily menu response is incomplete', async () => {
+      mockConfigService.get.mockReturnValue('fake-groq-key');
+      findManyRecipes.mockResolvedValue([]);
+
+      jest.spyOn(global, 'fetch').mockResolvedValue(
+        Response.json({
+          choices: [{ message: { content: '{"summary":"Kosong"}' } }],
+        }),
+      );
+
+      await expect(service.generateDailyMenu()).rejects.toThrow(
+        BadGatewayException,
+      );
+    });
+
+    it('should throw InternalServerErrorException if GROQ_API_KEY is missing', async () => {
+      mockConfigService.get.mockReturnValue(undefined);
+
+      await expect(service.generateDailyMenu()).rejects.toThrow(
+        InternalServerErrorException,
+      );
+    });
   });
 });

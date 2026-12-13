@@ -1,11 +1,12 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
-import { getHomeRecipes } from '../api/homeApi';
+import { getLatestRecipes, getPopularRecipes } from '../api/homeApi';
 import { getErrorMessage } from '@/shared/lib/axiosClient';
 
 export function useHomeRecipes() {
-  const [recipes, setRecipes] = useState([]);
+  const [newRecipes, setNewRecipes] = useState([]);
+  const [topRecipes, setTopRecipes] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState(null);
 
@@ -13,8 +14,12 @@ export function useHomeRecipes() {
     try {
       setIsLoading(true);
       setErrorMessage(null);
-      const data = await getHomeRecipes(signal);
-      setRecipes(data);
+      const [latestData, popularData] = await Promise.all([
+        getLatestRecipes(10, signal),
+        getPopularRecipes(10, signal),
+      ]);
+      setNewRecipes(latestData);
+      setTopRecipes(popularData);
     } catch (err) {
       if (signal?.aborted) return;
       setErrorMessage(getErrorMessage(err));
@@ -31,16 +36,8 @@ export function useHomeRecipes() {
     return () => controller.abort();
   }, [loadRecipes]);
 
-  const newRecipes = [...recipes].sort(
-    (a, b) => new Date(b.datePosted).getTime() - new Date(a.datePosted).getTime()
-  );
-
-  const topRecipes = [...recipes]
-    .sort((a, b) => (b.views || 0) - (a.views || 0))
-    .slice(0, 10);
-
   return {
-    recipes,
+    recipes: newRecipes,
     newRecipes,
     topRecipes,
     isLoading,
@@ -48,4 +45,3 @@ export function useHomeRecipes() {
     refetch: () => loadRecipes(),
   };
 }
-

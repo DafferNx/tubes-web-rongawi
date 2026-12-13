@@ -3,6 +3,7 @@
 import HeroSection from './HeroSection';
 import ResepTerbaruSection from './ResepTerbaruSection';
 import RecipeSection from './RecipeSection';
+import DailyMenuSection from './DailyMenuSection';
 import { ResepTerbaruSkeleton, RecipeSectionSkeleton } from './HomeSkeletons';
 import { useHomeRecipes } from '../hooks/useHomeRecipes';
 
@@ -54,10 +55,17 @@ export default function HomeView() {
                 isRanked={true}
               />
             )}
+            {!errorMessage && newRecipes.length === 0 && topRecipes.length === 0 && (
+              <div className="mb-12 rounded-2xl border border-stone-200 bg-white p-8 text-center text-stone-600">
+                <p className="text-base font-semibold text-stone-800">Belum ada resep tersedia.</p>
+                <p className="mt-1 text-sm">Tambahkan resep pertamamu agar tampil di halaman beranda.</p>
+              </div>
+            )}
           </>
         )}
+
+        <DailyMenuSection />
       </div>
     </div>
   );
 }
-

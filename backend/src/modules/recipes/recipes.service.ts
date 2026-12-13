@@ -5,6 +5,18 @@ import { PrismaService } from '../../prisma/prisma.service';
 import { CreateRecipeDto } from './dto/create-recipe.dto';
 import { UpdateRecipeDto } from './dto/update-recipe.dto';
 
+const HOME_RECIPE_SELECT = {
+  id: true,
+  title: true,
+  imageUrl: true,
+  cookingTime: true,
+  views: true,
+  createdAt: true,
+  author: { select: { name: true } },
+  category: { select: { name: true, slug: true } },
+  _count: { select: { comments: true } },
+} satisfies Prisma.RecipeSelect;
+
 @Injectable()
 export class RecipesService {
   constructor(private readonly prisma: PrismaService) {}
@@ -89,6 +101,22 @@ export class RecipesService {
           select: { id: true, name: true, email: true },
         },
       },
+    });
+  }
+
+  async findLatest(take = 10) {
+    return this.prisma.recipe.findMany({
+      orderBy: { createdAt: 'desc' },
+      take,
+      select: HOME_RECIPE_SELECT,
+    });
+  }
+
+  async findPopular(take = 10) {
+    return this.prisma.recipe.findMany({
+      orderBy: { views: 'desc' },
+      take,
+      select: HOME_RECIPE_SELECT,
     });
   }
 

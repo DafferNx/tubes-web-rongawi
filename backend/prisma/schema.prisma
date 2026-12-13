@@ -46,6 +46,9 @@ model Recipe {
   category     Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
 
   comments     Comment[]
+
+  @@index([createdAt])
+  @@index([views])
 }
 
 model Comment {

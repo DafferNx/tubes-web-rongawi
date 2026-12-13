@@ -114,4 +114,108 @@ describe('RecipesService', () => {
     expect(mockPrisma.recipe.delete).toHaveBeenCalledWith({ where: { id: 10 } });
     expect(result.message).toContain('10');
   });
+
+  describe('findLatest', () => {
+    it('returns latest recipes ordered by createdAt desc with optimized select and default take', async () => {
+      const latestRecipes = [
+        {
+          id: 2,
+          title: 'Nasi Goreng Kampung',
+          imageUrl: '/food-login.jpg',
+          cookingTime: '15 menit',
+          views: 12,
+          createdAt: new Date('2026-12-13T10:00:00.000Z'),
+          author: { name: 'Budi' },
+          category: { name: 'Makanan Utama', slug: 'makanan-utama' },
+          _count: { comments: 3 },
+        },
+      ];
+      mockPrisma.recipe.findMany.mockResolvedValue(latestRecipes);
+
+      const result = await service.findLatest();
+
+      expect(mockPrisma.recipe.findMany).toHaveBeenCalledWith({
+        orderBy: { createdAt: 'desc' },
+        take: 10,
+        select: {
+          id: true,
+          title: true,
+          imageUrl: true,
+          cookingTime: true,
+          views: true,
+          createdAt: true,
+          author: { select: { name: true } },
+          category: { select: { name: true, slug: true } },
+          _count: { select: { comments: true } },
+        },
+      });
+      expect(result).toEqual(latestRecipes);
+    });
+
+    it('respects custom take limit when fetching latest recipes', async () => {
+      mockPrisma.recipe.findMany.mockResolvedValue([]);
+
+      const result = await service.findLatest(5);
+
+      expect(mockPrisma.recipe.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          orderBy: { createdAt: 'desc' },
+          take: 5,
+        }),
+      );
+      expect(result).toEqual([]);
+    });
+  });
+
+  describe('findPopular', () => {
+    it('returns popular recipes ordered by views desc with optimized select and default take', async () => {
+      const popularRecipes = [
+        {
+          id: 1,
+          title: 'Rendang Daging',
+          imageUrl: '/food-login.jpg',
+          cookingTime: '120 menit',
+          views: 250,
+          createdAt: new Date('2026-12-10T08:00:00.000Z'),
+          author: { name: 'Siti' },
+          category: { name: 'Makanan Utama', slug: 'makanan-utama' },
+          _count: { comments: 14 },
+        },
+      ];
+      mockPrisma.recipe.findMany.mockResolvedValue(popularRecipes);
+
+      const result = await service.findPopular();
+
+      expect(mockPrisma.recipe.findMany).toHaveBeenCalledWith({
+        orderBy: { views: 'desc' },
+        take: 10,
+        select: {
+          id: true,
+          title: true,
+          imageUrl: true,
+          cookingTime: true,
+          views: true,
+          createdAt: true,
+          author: { select: { name: true } },
+          category: { select: { name: true, slug: true } },
+          _count: { select: { comments: true } },
+        },
+      });
+      expect(result).toEqual(popularRecipes);
+    });
+
+    it('respects custom take limit when fetching popular recipes', async () => {
+      mockPrisma.recipe.findMany.mockResolvedValue([]);
+
+      const result = await service.findPopular(6);
+
+      expect(mockPrisma.recipe.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          orderBy: { views: 'desc' },
+          take: 6,
+        }),
+      );
+      expect(result).toEqual([]);
+    });
+  });
 });

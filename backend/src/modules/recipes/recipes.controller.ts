@@ -13,6 +13,7 @@ import {
 } from '@nestjs/common';
 import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { CreateRecipeDto } from './dto/create-recipe.dto';
+import { HomeRecipesQueryDto } from './dto/home-recipes-query.dto';
 import { QueryRecipesDto } from './dto/query-recipes.dto';
 import { UpdateRecipeDto } from './dto/update-recipe.dto';
 import { RecipesService } from './recipes.service';
@@ -36,6 +37,22 @@ export class RecipesController {
   @ApiResponse({ status: 200, description: 'Daftar resep berhasil diambil.' })
   findAll() {
     return this.recipesService.findAll();
+  }
+
+  @Get('latest')
+  @ApiOperation({ summary: 'Ambil daftar resep terbaru untuk beranda' })
+  @ApiResponse({ status: 200, description: 'Daftar resep terbaru berhasil diambil.' })
+  @ApiResponse({ status: 400, description: 'Parameter take tidak valid.' })
+  findLatest(@Query() query: HomeRecipesQueryDto) {
+    return this.recipesService.findLatest(query.take);
+  }
+
+  @Get('popular')
+  @ApiOperation({ summary: 'Ambil daftar resep terpopuler berdasarkan views untuk beranda' })
+  @ApiResponse({ status: 200, description: 'Daftar resep terpopuler berhasil diambil.' })
+  @ApiResponse({ status: 400, description: 'Parameter take tidak valid.' })
+  findPopular(@Query() query: HomeRecipesQueryDto) {
+    return this.recipesService.findPopular(query.take);
   }
 
   @Get('search')
