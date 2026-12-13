@@ -1,0 +1,61 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        Int       @id @default(autoincrement())
+  name      String
+  email     String    @unique
+  password  String
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  recipes   Recipe[]
+  comments  Comment[]
+}
+
+model Category {
+  id      Int      @id @default(autoincrement())
+  slug    String   @unique
+  name    String   @unique
+  recipes Recipe[]
+}
+
+model Recipe {
+  id           Int       @id @default(autoincrement())
+  title        String
+  description  String
+  ingredients  String[]
+  steps        String[]
+  imageUrl     String?
+  cookingTime  String?
+  servings     Int?
+  difficulty   String?
+  views        Int       @default(0)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  authorId     Int
+  author       User      @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  categoryId   Int?
+  category     Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+
+  comments     Comment[]
+}
+
+model Comment {
+  id        Int      @id @default(autoincrement())
+  text      String
+  createdAt DateTime @default(now())
+
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  recipeId  Int
+  recipe    Recipe   @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+}
