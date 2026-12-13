@@ -1,8 +1,24 @@
 import * as Select from '@radix-ui/react-select';
-import { categories } from '../data/categories';
+import { useEffect, useState } from 'react';
+import { getCategories } from '@/features/add-recipe/api/addRecipeApi';
 
 // shadcn Select: adaptasi Radix Select untuk filter kategori.
 export default function CategoryDropdown({ value, onChange }) {
+  const [categories, setCategories] = useState([]);
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    let active = true;
+    getCategories()
+      .then((items) => { if (active) setCategories(items.map(item => item.name)); })
+      .catch(() => { if (active) setCategories(null); });
+    return () => { active = false; };
+  }, [attempt]);
+
+  if (!categories) {
+    return <button type="button" className="text-sm text-white underline"
+      onClick={() => setAttempt(value => value + 1)}>Muat ulang kategori</button>;
+  }
   return (
     <Select.Root value={value || 'all'} onValueChange={(next) => onChange(next === 'all' ? '' : next)}>
       <Select.Trigger aria-label="Kategori" className="flex h-11 w-full items-center justify-between gap-2 rounded-md border border-green-200 bg-white px-3 text-sm text-green-950 focus-visible:outline-2 focus-visible:outline-green-500">

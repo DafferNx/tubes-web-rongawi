@@ -3,7 +3,7 @@ import { Badge, Card, CardContent } from '@/shared/ui/SearchPrimitives';
 import { formatRelativeTime } from '@/shared/lib/dateUtils';
 
 export default function RecipeCard({ recipe, href }) {
-  const rating = recipe.rating ?? 4.8;
+  const rating = recipe.rating;
   const comments = recipe.comments ?? 0;
   const views = recipe.views ?? 0;
   const cookingTime = typeof recipe.cookingTime === 'number'
@@ -12,13 +12,13 @@ export default function RecipeCard({ recipe, href }) {
   const postedText = formatRelativeTime(recipe.datePosted);
 
   const stats = [
-    { path: 'm12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3Z', value: rating.toLocaleString('id-ID'), label: 'bintang' },
+    { path: 'm12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3Z', value: rating?.toLocaleString('id-ID'), label: 'bintang' },
     { path: 'M21 11.5a8.5 8.5 0 0 1-8.5 8.5 9 9 0 0 1-3.8-.8L3 21l1.8-5.7a8.5 8.5 0 1 1 16.2-3.8Z', value: comments, label: 'komentar' },
     { path: 'M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6-10-6-10-6Zm13 0a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z', value: views.toLocaleString('id-ID'), label: 'dilihat' },
   ];
-  const visibleStats = recipe.source ? stats.slice(0, 1) : stats;
+  const visibleStats = rating == null ? stats.slice(1) : stats;
 
-  const imageUrl = recipe.image?.startsWith('http')
+  const imageUrl = recipe.image?.startsWith('http') || recipe.image?.startsWith('/')
     ? recipe.image
     : `https://images.unsplash.com/${recipe.image}?auto=format&fit=crop&w=640&h=420&q=80`;
 

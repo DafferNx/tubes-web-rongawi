@@ -1,20 +1,23 @@
-import { mealCategories } from '../data/categories';
-import { normalizeRecipe, recipeApi } from './externalRecipes';
+import { axiosClient } from '@/shared/lib/axiosClient';
 
 export async function searchRecipes(params, signal) {
-  const { keyword = '', category = '' } = params;
-  const { data } = await recipeApi.get('/recipes/search', {
-    params: { q: keyword, limit: 0 },
-    signal,
-  });
-  if (!Array.isArray(data?.recipes)) {
+  const { data } = await axiosClient.get('/api/recipes/search', { params, signal, timeout: 12000 });
+  if (!Array.isArray(data?.recipes) || !Number.isInteger(data.total)) {
     throw new Error('Data resep tidak bisa dibaca. Silakan coba lagi.');
   }
-  return data.recipes
-    .filter((recipe) => !category || recipe.mealType.includes(mealCategories[category]) ||
-      (category === 'Camilan' && recipe.mealType.includes('Snacks')))
-    .map((recipe) => {
-      const normalized = normalizeRecipe(recipe);
-      return { ...normalized, category: category || normalized.category };
-    });
+
+  return {
+    total: data.total,
+    recipes: data.recipes.map((recipe) => ({
+      id: recipe.id,
+      name: recipe.title,
+      author: recipe.author.name,
+      category: recipe.category?.name ?? 'Tanpa kategori',
+      image: recipe.imageUrl || '/food-login.jpg',
+      cookingTime: recipe.cookingTime,
+      datePosted: recipe.createdAt,
+      views: recipe.views,
+      comments: recipe._count.comments,
+    })),
+  };
 }

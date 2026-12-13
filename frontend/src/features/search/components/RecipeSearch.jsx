@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Button } from '@/shared/ui/Button';
 import { Input } from '@/shared/ui/Fields';
 import { Alert, Card, CardContent, Skeleton } from '@/shared/ui/SearchPrimitives';
@@ -8,14 +8,23 @@ import CategoryDropdown from './CategoryDropdown';
 import { useRecipeSearch } from '../hooks/useRecipeSearch';
 import RecipeCard from './RecipeCard';
 import RecipeCarousel from './RecipeCarousel';
+import Pagination from './Pagination';
 
 export default function RecipeSearch() {
-  const { filters, result, updateFilters } = useRecipeSearch();
+  const { filters, result, updateFilters, page, setPage, start, totalPages } = useRecipeSearch();
+  const resultsTitle = useRef(null);
   const [history, setHistory] = useState([]);
   const hasFilters = Boolean(filters.keyword || filters.category);
   const recipes = result?.recipes ?? [];
   const isLoading = !result;
   const resultTitle = filters.category || (hasFilters ? 'Hasil pencarian' : 'Semua resep');
+
+  function changePage(nextPage) {
+    if (nextPage === page) return;
+    setPage(nextPage);
+    resultsTitle.current.focus({ preventScroll: true });
+    resultsTitle.current.scrollIntoView({ block: 'start' });
+  }
 
   function search(keyword) {
     const term = keyword.trim();
@@ -65,18 +74,21 @@ export default function RecipeSearch() {
         </div>
       )}
 
-      {!hasFilters && recipes.length > 1 && (
+      {!hasFilters && page === 1 && recipes.length > 1 && (
         <RecipeCarousel recipes={recipes} onSearch={search} />
       )}
 
       <section aria-labelledby="results-title" className="mt-6">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-green-200 pb-3">
           <div>
-            <h2 id="results-title" className="font-serif text-3xl text-green-950">{resultTitle}</h2>
+            <h2 id="results-title" ref={resultsTitle} tabIndex={-1}
+              className="scroll-mt-52 font-serif text-3xl text-green-950 sm:scroll-mt-40">{resultTitle}</h2>
             <p role="status" className="mt-1 text-sm text-stone-600">
               {/* shadcn Skeleton: placeholder saat memuat. */}
               {isLoading && 'Mencari resep…'}
-              {result?.recipes && `${recipes.length} resep ditemukan`}
+              {result?.recipes && (totalPages > 1
+                ? `Menampilkan ${start + 1}–${start + recipes.length} dari ${result.total} resep`
+                : `${recipes.length} resep ditemukan`)}
             </p>
           </div>
           {/* shadcn Button: reset filter. */}
@@ -107,8 +119,11 @@ export default function RecipeSearch() {
             {isLoading && [1, 2, 3].map((item) => (
               <Skeleton key={item} className="aspect-[4/3]" />
             ))}
-            {recipes.map((recipe) => <RecipeCard key={recipe.id} recipe={recipe} />)}
+            {recipes.map((recipe) => <RecipeCard key={recipe.id} recipe={recipe} href={false} />)}
           </div>
+        )}
+        {totalPages > 1 && (
+          <Pagination page={page} totalPages={totalPages} onChange={changePage} />
         )}
       </section>
     </div>

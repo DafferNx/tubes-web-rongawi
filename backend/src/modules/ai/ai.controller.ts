@@ -2,11 +2,22 @@ import { Body, Controller, HttpCode, HttpStatus, Post } from '@nestjs/common';
 import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { AiService } from './ai.service';
 import { ParseRecipeDto } from './dto/parse-recipe.dto';
+import { SuggestIngredientsDto } from './dto/suggest-ingredients.dto';
 
 @ApiTags('AI')
 @Controller('ai')
 export class AiController {
   constructor(private readonly aiService: AiService) {}
+
+  @Post('suggest-by-ingredients')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Sarankan kata kunci resep dari bahan yang tersedia' })
+  @ApiResponse({ status: 200, schema: { example: { suggestions: ['Ayam goreng', 'Telur dadar'] } } })
+  @ApiResponse({ status: 400, description: 'Daftar bahan tidak valid.' })
+  @ApiResponse({ status: 502, description: 'Gagal memproses saran AI.' })
+  suggestByIngredients(@Body() dto: SuggestIngredientsDto) {
+    return this.aiService.suggestByIngredients(dto.ingredients);
+  }
 
   @Post('parse-recipe')
   @HttpCode(HttpStatus.OK)

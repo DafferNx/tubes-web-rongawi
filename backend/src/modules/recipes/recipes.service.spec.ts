@@ -7,6 +7,7 @@ describe('RecipesService', () => {
   let service: RecipesService;
 
   const mockPrisma = {
+    $transaction: jest.fn((queries: Promise<unknown>[]) => Promise.all(queries)),
     user: {
       findUnique: jest.fn(),
       upsert: jest.fn(),
@@ -17,6 +18,7 @@ describe('RecipesService', () => {
     recipe: {
       create: jest.fn(),
       findMany: jest.fn(),
+      count: jest.fn(),
       findUnique: jest.fn(),
       update: jest.fn(),
       delete: jest.fn(),
@@ -33,6 +35,35 @@ describe('RecipesService', () => {
 
     service = module.get<RecipesService>(RecipesService);
     jest.clearAllMocks();
+  });
+
+  it('filters by title and category before pagination and counts all matches', async () => {
+    const recipes = [{ id: 4, title: 'Ayam Bakar' }];
+    mockPrisma.recipe.findMany.mockResolvedValue(recipes);
+    mockPrisma.recipe.count.mockResolvedValue(7);
+    const result = await service.search({
+      keyword: 'AYAM', category: 'makanan-utama', skip: 6, take: 6,
+    });
+    const where = {
+      title: { contains: 'AYAM', mode: 'insensitive' },
+      category: { is: { OR: [
+        { slug: { equals: 'makanan-utama', mode: 'insensitive' } },
+        { name: { equals: 'makanan-utama', mode: 'insensitive' } },
+      ] } },
+    };
+    expect(mockPrisma.recipe.findMany).toHaveBeenCalledWith(expect.objectContaining({
+      where, skip: 6, take: 6, orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+    }));
+    expect(mockPrisma.recipe.count).toHaveBeenCalledWith({ where });
+    expect(result).toEqual({ recipes, total: 7, skip: 6, take: 6 });
+  });
+
+  it('returns an empty page without applying empty filters', async () => {
+    mockPrisma.recipe.findMany.mockResolvedValue([]);
+    mockPrisma.recipe.count.mockResolvedValue(0);
+    const result = await service.search({ keyword: '', category: '', skip: 0, take: 10 });
+    expect(mockPrisma.recipe.count).toHaveBeenCalledWith({ where: {} });
+    expect(result).toEqual({ recipes: [], total: 0, skip: 0, take: 10 });
   });
 
   it('should create a new recipe', async () => {

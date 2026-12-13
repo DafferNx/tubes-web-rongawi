@@ -1,4 +1,4 @@
-import { InternalServerErrorException } from '@nestjs/common';
+import { BadGatewayException, InternalServerErrorException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Test, TestingModule } from '@nestjs/testing';
 import { CategoriesService } from '../categories/categories.service';
@@ -26,6 +26,26 @@ describe('AiService', () => {
 
     service = module.get<AiService>(AiService);
     jest.clearAllMocks();
+  });
+
+  afterEach(() => { jest.restoreAllMocks(); });
+
+  it('returns distinct search suggestions from ingredients', async () => {
+    mockConfigService.get.mockReturnValue('test');
+    jest.spyOn(global, 'fetch').mockResolvedValue(Response.json({
+      choices: [{ message: { content: '{"suggestions":[" Ayam bakar ","Ayam bakar","",42]}' } }],
+    }));
+    await expect(service.suggestByIngredients(['ayam'])).resolves.toEqual({
+      suggestions: ['Ayam bakar'],
+    });
+  });
+
+  it('rejects invalid AI suggestions', async () => {
+    mockConfigService.get.mockReturnValue('test');
+    jest.spyOn(global, 'fetch').mockResolvedValue(Response.json({
+      choices: [{ message: { content: '{}' } }],
+    }));
+    await expect(service.suggestByIngredients(['ayam'])).rejects.toThrow(BadGatewayException);
   });
 
   it('should throw error if GROQ_API_KEY is missing', async () => {

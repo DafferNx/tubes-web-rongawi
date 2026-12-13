@@ -1,4 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
+import { QueryRecipesDto } from './dto/query-recipes.dto';
 import { PrismaService } from '../../prisma/prisma.service';
 import { CreateRecipeDto } from './dto/create-recipe.dto';
 import { UpdateRecipeDto } from './dto/update-recipe.dto';
@@ -88,6 +90,41 @@ export class RecipesService {
         },
       },
     });
+  }
+
+  async search({ keyword, category, skip, take }: QueryRecipesDto) {
+    const where: Prisma.RecipeWhereInput = {};
+    if (keyword) {
+      // Perlakukan karakter khusus LIKE sebagai bagian dari teks pencarian.
+      const literal = keyword.replace(/[\\%_]/g, '\\\\$&');
+      where.title = { contains: literal, mode: 'insensitive' };
+    }
+    if (category) {
+      where.category = {
+        is: {
+          OR: [
+            { slug: { equals: category, mode: 'insensitive' } },
+            { name: { equals: category, mode: 'insensitive' } },
+          ],
+        },
+      };
+    }
+
+    const [recipes, total] = await this.prisma.$transaction([
+      this.prisma.recipe.findMany({
+        where, skip, take,
+        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+        select: {
+          id: true, title: true, imageUrl: true, cookingTime: true,
+          views: true, createdAt: true,
+          author: { select: { name: true } },
+          category: { select: { name: true, slug: true } },
+          _count: { select: { comments: true } },
+        },
+      }),
+      this.prisma.recipe.count({ where }),
+    ]);
+    return { recipes, total, skip, take };
   }
 
   async findOne(id: number) {

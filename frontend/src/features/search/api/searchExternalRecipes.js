@@ -1,23 +1,17 @@
-import axios from 'axios';
-import { mealCategories } from '../data/categories';
-import { searchRecipes } from './searchRecipes';
+const backend = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
 
 export async function searchExternalRecipes(request) {
-  const { searchParams } = new URL(request.url);
-  const keyword = (searchParams.get('keyword') ?? '').trim();
-  const category = searchParams.get('category') ?? '';
-
-  if (keyword.length > 80 || (category && !Object.hasOwn(mealCategories, category))) {
-    return Response.json({ message: 'Kata kunci atau kategori tidak valid.' }, { status: 400 });
-  }
-
+  const { search } = new URL(request.url);
   try {
-    const recipes = await searchRecipes({ keyword, category }, request.signal);
-    return Response.json({ recipes });
+    const response = await fetch(`${backend}/recipes/search${search}`, {
+      signal: AbortSignal.any([request.signal, AbortSignal.timeout(10000)]),
+      cache: 'no-store',
+    });
+    return Response.json(await response.json(), { status: response.status });
   } catch (error) {
-    const timeout = axios.isAxiosError(error) && error.code === 'ECONNABORTED';
+    const timeout = error.name === 'TimeoutError';
     return Response.json({
-      message: timeout ? 'API resep terlalu lama merespons. Silakan coba lagi.' : 'Gagal mengambil resep dari API eksternal. Silakan coba lagi.',
+      message: timeout ? 'Pencarian terlalu lama. Coba lagi.' : 'Tidak dapat terhubung ke server resep.',
     }, { status: timeout ? 504 : 502 });
   }
 }

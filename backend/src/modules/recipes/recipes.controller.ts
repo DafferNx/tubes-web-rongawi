@@ -9,9 +9,11 @@ import {
   ParseIntPipe,
   Patch,
   Post,
+  Query,
 } from '@nestjs/common';
 import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { CreateRecipeDto } from './dto/create-recipe.dto';
+import { QueryRecipesDto } from './dto/query-recipes.dto';
 import { UpdateRecipeDto } from './dto/update-recipe.dto';
 import { RecipesService } from './recipes.service';
 
@@ -34,6 +36,14 @@ export class RecipesController {
   @ApiResponse({ status: 200, description: 'Daftar resep berhasil diambil.' })
   findAll() {
     return this.recipesService.findAll();
+  }
+
+  @Get('search')
+  @ApiOperation({ summary: 'Cari judul resep dan filter kategori per halaman' })
+  @ApiResponse({ status: 200, description: 'Daftar recipes, total, skip, dan take.' })
+  @ApiResponse({ status: 400, description: 'Parameter pencarian tidak valid.' })
+  search(@Query() query: QueryRecipesDto) {
+    return this.recipesService.search(query);
   }
 
   @Get(':id')
