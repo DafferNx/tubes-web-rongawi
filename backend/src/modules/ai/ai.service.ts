@@ -10,6 +10,9 @@ import { CategoriesService } from '../categories/categories.service';
 export interface ParsedRecipeResult {
   title: string;
   category: string;
+  cookingTime: string;
+  servings: number | null;
+  difficulty: string;
   description: string;
   ingredients: string[];
   steps: string[];
@@ -92,7 +95,7 @@ export class AiService {
       'Jika pengguna hanya menuliskan nama masakan singkat, lengkapi bahan dan langkah memasaknya secara realistis.',
       `Pilih kategori yang paling sesuai HANYA dari daftar berikut: ${categoryNames.join(', ')}.`,
       'Kembalikan HANYA objek JSON valid tanpa teks tambahan dengan struktur persis:',
-      '{"title": "string", "category": "string", "description": "string (minimal 15 karakter)", "ingredients": ["string"], "steps": ["string"]}',
+      '{"title": "string", "category": "string", "cookingTime": "string (contoh: 25 menit)", "servings": number (contoh: 2), "difficulty": "Mudah" | "Sedang" | "Sulit", "description": "string (minimal 15 karakter)", "ingredients": ["string"], "steps": ["string"]}',
     ].join('\n');
 
     const parsed = await this.requestJson<Partial<ParsedRecipeResult>>(apiKey, systemPrompt, rawText);
@@ -150,9 +153,22 @@ export class AiService {
         ? (parsed.category as string)
         : defaultCategory;
 
+      const validDifficulties = ['Mudah', 'Sedang', 'Sulit'];
+      const difficulty = validDifficulties.includes(parsed.difficulty || '')
+        ? (parsed.difficulty as string)
+        : 'Mudah';
+      const parsedServings = Number(parsed.servings);
+      const servings =
+        Number.isInteger(parsedServings) && parsedServings >= 1
+          ? parsedServings
+          : null;
+
       return {
         title: (parsed.title || '').trim(),
         category: validCategory,
+        cookingTime: (parsed.cookingTime || '').trim(),
+        servings,
+        difficulty,
         description: (parsed.description || '').trim(),
         ingredients: Array.isArray(parsed.ingredients)
           ? parsed.ingredients.map((i) => String(i).trim()).filter(Boolean)
