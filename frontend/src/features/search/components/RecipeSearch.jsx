@@ -3,21 +3,29 @@
 import { useRef, useState } from 'react';
 import { Button } from '@/shared/ui/Button';
 import { Input } from '@/shared/ui/Fields';
+import styles from './SearchInput.module.css';
 import { Alert, Card, CardContent, Skeleton } from '@/shared/ui/SearchPrimitives';
 import CategoryDropdown from './CategoryDropdown';
 import { useRecipeSearch } from '../hooks/useRecipeSearch';
 import RecipeCard from './RecipeCard';
 import RecipeCarousel from './RecipeCarousel';
 import Pagination from './Pagination';
+import IngredientSuggestions from './IngredientSuggestions';
 
 export default function RecipeSearch() {
-  const { filters, result, updateFilters, page, setPage, start, totalPages } = useRecipeSearch();
+  const { filters, result, updateFilters: applyFilters, page, setPage, start, totalPages } = useRecipeSearch();
+  const [showIdeas, setShowIdeas] = useState(false);
   const resultsTitle = useRef(null);
   const [history, setHistory] = useState([]);
   const hasFilters = Boolean(filters.keyword || filters.category);
   const recipes = result?.recipes ?? [];
   const isLoading = !result;
   const resultTitle = filters.category || (hasFilters ? 'Hasil pencarian' : 'Semua resep');
+
+  function updateFilters(next) {
+    setShowIdeas(false);
+    applyFilters(next);
+  }
 
   function changePage(nextPage) {
     if (nextPage === page) return;
@@ -26,9 +34,9 @@ export default function RecipeSearch() {
     resultsTitle.current.scrollIntoView({ block: 'start' });
   }
 
-  function search(keyword) {
+  function search(keyword, category = filters.category) {
     const term = keyword.trim();
-    updateFilters({ ...filters, keyword: term });
+    updateFilters({ keyword: term, category });
     if (!term) return;
     setHistory((previous) => {
       const otherTerms = previous.filter((item) => item.toLowerCase() !== term.toLowerCase());
@@ -52,7 +60,7 @@ export default function RecipeSearch() {
         onSubmit={handleSubmit}>
         {/* shadcn Input: kata kunci resep. */}
         <Input aria-label="Nama resep" type="search" placeholder="Cari nama hidangan" maxLength={80}
-          value={filters.keyword} className="col-span-2 px-3 sm:col-span-1"
+          spellCheck={false} value={filters.keyword} className={`${styles.field} col-span-2 px-3 sm:col-span-1`}
           onChange={(event) => updateFilters({ ...filters, keyword: event.target.value })} />
         {/* shadcn Select: filter kategori. */}
         <CategoryDropdown value={filters.category}
@@ -61,8 +69,17 @@ export default function RecipeSearch() {
         <Button type="submit" className="border border-green-200">Cari</Button>
       </form>
 
+      <IngredientSuggestions onSearch={(term) => search(term, '')} onStart={() => {
+        setShowIdeas(true);
+        if (hasFilters || page !== 1) applyFilters({ keyword: '', category: '' });
+      }} />
+
+      {showIdeas && (
+        <Button variant="ghost" className="mt-3" onClick={() => setShowIdeas(false)}>Lihat semua resep</Button>
+      )}
+
       {/* shadcn Button: pilih atau hapus riwayat. */}
-      {history.length > 0 && (
+      {!showIdeas && history.length > 0 && (
         <div className="mt-4 flex flex-wrap items-center gap-2 border-b border-green-100 pb-3">
           <span className="text-sm font-semibold text-green-950">Riwayat</span>
           {history.map((term) => (
@@ -74,11 +91,11 @@ export default function RecipeSearch() {
         </div>
       )}
 
-      {!hasFilters && page === 1 && recipes.length > 1 && (
+      {!showIdeas && !hasFilters && page === 1 && recipes.length > 1 && (
         <RecipeCarousel recipes={recipes} onSearch={search} />
       )}
 
-      <section aria-labelledby="results-title" className="mt-6">
+      <section hidden={showIdeas} aria-labelledby="results-title" className="mt-6">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-green-200 pb-3">
           <div>
             <h2 id="results-title" ref={resultsTitle} tabIndex={-1}
