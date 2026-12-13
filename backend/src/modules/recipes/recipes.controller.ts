@@ -68,7 +68,7 @@ export class RecipesController {
   @ApiResponse({ status: 200, description: 'Detail resep ditemukan.' })
   @ApiResponse({ status: 404, description: 'Resep tidak ditemukan.' })
   findOne(@Param('id', ParseIntPipe) id: number) {
-    return this.recipesService.findOne(id);
+       return this.recipesService.findOneAndCountView(id);
   }
 
   @Patch(':id')

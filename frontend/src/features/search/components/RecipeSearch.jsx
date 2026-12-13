@@ -136,7 +136,7 @@ export default function RecipeSearch() {
             {isLoading && [1, 2, 3].map((item) => (
               <Skeleton key={item} className="aspect-[4/3]" />
             ))}
-            {recipes.map((recipe) => <RecipeCard key={recipe.id} recipe={recipe} href={false} />)}
+            {recipes.map((recipe) => <RecipeCard key={recipe.id} recipe={recipe} />)}
           </div>
         )}
         {totalPages > 1 && (
