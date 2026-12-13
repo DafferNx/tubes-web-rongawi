@@ -29,6 +29,7 @@ model Recipe {
   id           Int       @id @default(autoincrement())
   title        String
   description  String
+  tools        String[]  @default([])
   ingredients  String[]
   steps        String[]
   imageUrl     String?

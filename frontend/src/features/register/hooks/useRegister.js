@@ -68,7 +68,7 @@ export function useRegister() {
       } else if (!err.response) {
         setError('Tidak dapat terhubung ke server. Periksa koneksi internet kamu.');
       } else {
-        setError(err.response?.data?.error || 'Terjadi kesalahan. Silakan coba lagi.');
+        setError(err.response?.data?.message || err.response?.data?.error || 'Terjadi kesalahan. Silakan coba lagi.');
       }
     } finally {
       setLoading(false);

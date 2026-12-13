@@ -1,4 +1,4 @@
-import { BadGatewayException, InternalServerErrorException } from '@nestjs/common';
+import { BadGatewayException, BadRequestException, InternalServerErrorException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Test, TestingModule } from '@nestjs/testing';
 import { PrismaService } from '../../prisma/prisma.service';
@@ -103,6 +103,51 @@ describe('AiService', () => {
     expect(result.category).toBe('Makanan Utama');
     expect(result.ingredients).toHaveLength(3);
     expect(result.steps).toHaveLength(2);
+  });
+
+  describe('generateWeeklyMealPlan', () => {
+    it('plans seven days using only recipes owned by the authenticated user', async () => {
+      // Arrange
+      mockConfigService.get.mockReturnValue('test-key');
+      findManyRecipes.mockResolvedValue([
+        { id: 21, title: 'Nasi Goreng', description: 'Nasi gurih.', cookingTime: '20 menit', category: { name: 'Makanan Utama' } },
+      ]);
+      const names = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
+      const days = names.map((day) => ({
+        day,
+        breakfast: { recipeId: 21, reason: 'Praktis untuk pagi.' },
+        lunch: { recipeId: 21, reason: 'Mengenyangkan.' },
+        dinner: { recipeId: 21, reason: 'Mudah disiapkan.' },
+      }));
+      jest.spyOn(global, 'fetch').mockResolvedValue(Response.json({
+        choices: [{ message: { content: JSON.stringify({ days }) } }],
+      }));
+
+      // Act
+      const result = await service.generateWeeklyMealPlan(42, 'praktis');
+
+      // Assert
+      expect(findManyRecipes).toHaveBeenCalledWith(expect.objectContaining({
+        where: { authorId: 42 },
+      }));
+      expect(result.days).toHaveLength(7);
+      expect(result.days[0]).toEqual({
+        day: 'Senin',
+        breakfast: { recipeId: 21, title: 'Nasi Goreng', reason: 'Praktis untuk pagi.' },
+        lunch: { recipeId: 21, title: 'Nasi Goreng', reason: 'Mengenyangkan.' },
+        dinner: { recipeId: 21, title: 'Nasi Goreng', reason: 'Mudah disiapkan.' },
+      });
+    });
+
+    it('rejects a weekly plan when the user has no saved recipes', async () => {
+      // Arrange
+      mockConfigService.get.mockReturnValue('test-key');
+      findManyRecipes.mockResolvedValue([]);
+
+      // Act + Assert
+      await expect(service.generateWeeklyMealPlan(42)).rejects.toThrow(BadRequestException);
+      expect(global.fetch).not.toHaveBeenCalled();
+    });
   });
 
   describe('generateDailyMenu', () => {

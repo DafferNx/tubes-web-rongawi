@@ -161,10 +161,8 @@ export function LoginForm() {
             </button>
           </form>
 
-          <div className="mt-6 p-3.5 bg-green-50 border border-green-100 rounded-xl text-xs text-green-800">
-            <p className="font-semibold mb-1">Akun demo:</p>
-            <p>Email: <span className="font-mono">user@gmail.com</span></p>
-            <p>Password: <span className="font-mono">user123</span></p>
+          <div className="mt-6 rounded-xl border border-green-100 bg-green-50 p-3.5 text-xs leading-5 text-green-800">
+            Profil hanya bisa dibuka setelah masuk. Jika belum punya akun, daftar terlebih dahulu.
           </div>
 
           <p className="mt-5 text-center text-sm text-gray-500">

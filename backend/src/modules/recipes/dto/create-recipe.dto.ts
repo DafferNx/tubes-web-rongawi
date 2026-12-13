@@ -29,6 +29,15 @@ export class CreateRecipeDto {
   @MinLength(10, { message: 'Deskripsi minimal 10 karakter.' })
   description: string;
 
+  @ApiPropertyOptional({ type: [String], example: ['Wajan', 'Pisau'] })
+  @Transform(({ value }) => Array.isArray(value)
+    ? value.map((item) => typeof item === 'string' ? item.trim() : '').filter(Boolean)
+    : value)
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  tools?: string[];
+
   @ApiPropertyOptional({ example: 'Makanan Utama' })
   @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
   @IsOptional()

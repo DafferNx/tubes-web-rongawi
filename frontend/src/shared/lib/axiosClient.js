@@ -27,7 +27,9 @@ export function getErrorMessage(error) {
     if (status >= 500) {
       return 'Terjadi gangguan pada server (Error 500). Silakan coba beberapa saat lagi.';
     }
-    return error.response.data?.message || `Gagal memproses permintaan (Status: ${status}).`;
+    const serverMessage = error.response.data?.message;
+    if (Array.isArray(serverMessage)) return serverMessage.join(' ');
+    return serverMessage || `Gagal memproses permintaan (Status: ${status}).`;
   }
 
   return error?.message || 'Terjadi kesalahan yang tidak diketahui. Silakan coba lagi.';

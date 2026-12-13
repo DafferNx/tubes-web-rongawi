@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useEffect, useState } from 'react';
 import { Button } from '@/shared/ui/Button';
 
 const menus = [
@@ -11,8 +12,13 @@ const menus = [
   { href: '/profile', label: 'Profil', icon: 'M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4 21v-2a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v2' },
 ];
 
-export default function Navbar({ isLoggedIn = false }) {
+export default function Navbar() {
   const pathname = usePathname();
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+
+  useEffect(() => {
+    setIsLoggedIn(Boolean(window.localStorage.getItem('auth-token')));
+  }, [pathname]);
 
   function currentPage(href) {
     return pathname === href ? 'page' : undefined;

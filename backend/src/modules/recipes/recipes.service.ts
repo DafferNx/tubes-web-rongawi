@@ -74,6 +74,7 @@ export class RecipesService {
       data: {
         title: dto.title,
         description: dto.description,
+        tools: dto.tools ?? [],
         ingredients: dto.ingredients,
         steps: dto.steps,
         imageUrl: dto.imageUrl ?? null,
@@ -201,6 +202,7 @@ export class RecipesService {
       data: {
         ...(dto.title !== undefined && { title: dto.title }),
         ...(dto.description !== undefined && { description: dto.description }),
+        ...(dto.tools !== undefined && { tools: dto.tools }),
         ...(dto.ingredients !== undefined && { ingredients: dto.ingredients }),
         ...(dto.steps !== undefined && { steps: dto.steps }),
         ...(dto.imageUrl !== undefined && { imageUrl: dto.imageUrl }),
