@@ -1,6 +1,5 @@
 'use client';
 import { useParams } from 'next/navigation';
-import Link from 'next/link';
 import { useRecipeDetail } from '../hooks/useRecipeDetail';
 import { ErrorAlert } from '@/shared/ui/ErrorAlert';
 import { Button } from '@/shared/ui/Button';
@@ -8,9 +7,9 @@ import { RecipeHero } from './RecipeHero';
 import { IngredientList } from './IngredientList';
 import { StepList } from './StepList';
 import { CommentSection } from './CommentSection';
+import { CookingTips } from './CookingTips';
 import { RecipeDetailSkeleton } from './RecipeDetailSkeleton';
 
-// Container: hanya menyambungkan data (hook) ke komponen tampilan.
 export default function RecipeDetailPage() {
   const { id } = useParams();
   const { status, recipe, error, notFound, retry } = useRecipeDetail(id);
@@ -38,6 +37,7 @@ export default function RecipeDetailPage() {
             <IngredientList ingredients={recipe.ingredients} />
             <StepList steps={recipe.steps} />
           </div>
+          <CookingTips recipeId={recipe.id} />
           <CommentSection recipeId={recipe.id} />
         </article>
       )}
