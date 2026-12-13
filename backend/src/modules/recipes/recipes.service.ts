@@ -144,11 +144,20 @@ export class RecipesService {
       },
     });
 
-    if (!recipe) {
+       if (!recipe) {
       throw new NotFoundException(`Resep dengan ID ${id} tidak ditemukan.`);
     }
 
     return recipe;
+  }
+
+  async findOneAndCountView(id: number) {
+    const recipe = await this.findOne(id);
+    await this.prisma.recipe.update({
+      where: { id },
+      data: { views: { increment: 1 } },
+    });
+    return { ...recipe, views: recipe.views + 1 };
   }
 
   async update(id: number, dto: UpdateRecipeDto) {
