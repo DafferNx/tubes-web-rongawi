@@ -28,12 +28,15 @@ export class AiController {
   }
 
   @Post('parse-recipe')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
-    summary: 'Rapikan catatan resep berantakan menjadi format form menggunakan Groq AI',
+    summary: 'Rapikan catatan resep berantakan menjadi format form menggunakan Groq AI (wajib login)',
   })
   @ApiResponse({ status: 200, description: 'Resep berhasil dirapikan oleh AI.' })
   @ApiResponse({ status: 400, description: 'Input catatan resep tidak valid.' })
+  @ApiResponse({ status: 401, description: 'Harus login terlebih dahulu.' })
   @ApiResponse({ status: 502, description: 'Gagal memproses respons dari Groq AI.' })
   parseRecipe(@Body() dto: ParseRecipeDto) {
     return this.aiService.parseRecipe(dto.rawText);
