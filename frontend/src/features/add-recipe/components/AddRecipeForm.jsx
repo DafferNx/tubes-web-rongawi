@@ -11,6 +11,12 @@ export function AddRecipeForm() {
     setTitle,
     category,
     setCategory,
+    cookingTime,
+    setCookingTime,
+    servings,
+    setServings,
+    difficulty,
+    setDifficulty,
     desc,
     setDesc,
     ingredient,
@@ -165,6 +171,53 @@ export function AddRecipeForm() {
                 {errors.category}
               </p>
             )}
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
+          <div>
+            <label htmlFor="cookingTime" className="mb-1.5 block font-semibold text-gray-800">
+              Waktu Memasak <span className="text-xs font-normal text-gray-500">(Opsional)</span>
+            </label>
+            <input
+              type="text"
+              id="cookingTime"
+              value={cookingTime}
+              onChange={(e) => setCookingTime(e.target.value)}
+              className="w-full rounded-md border border-gray-300 p-2.5 text-gray-700 outline-none transition-all focus:border-green-800 focus:ring-2 focus:ring-green-800"
+              placeholder="Contoh: 25 menit"
+            />
+          </div>
+
+          <div>
+            <label htmlFor="servings" className="mb-1.5 block font-semibold text-gray-800">
+              Porsi <span className="text-xs font-normal text-gray-500">(Opsional)</span>
+            </label>
+            <input
+              type="number"
+              id="servings"
+              min="1"
+              value={servings}
+              onChange={(e) => setServings(e.target.value)}
+              className="w-full rounded-md border border-gray-300 p-2.5 text-gray-700 outline-none transition-all focus:border-green-800 focus:ring-2 focus:ring-green-800"
+              placeholder="Contoh: 2"
+            />
+          </div>
+
+          <div>
+            <label htmlFor="difficulty" className="mb-1.5 block font-semibold text-gray-800">
+              Tingkat Kesulitan
+            </label>
+            <select
+              id="difficulty"
+              value={difficulty}
+              onChange={(e) => setDifficulty(e.target.value)}
+              className="w-full rounded-md border border-gray-300 bg-white p-2.5 text-gray-700 outline-none transition-all focus:border-green-800 focus:ring-2 focus:ring-green-800"
+            >
+              <option value="Mudah">Mudah</option>
+              <option value="Sedang">Sedang</option>
+              <option value="Sulit">Sulit</option>
+            </select>
           </div>
         </div>
 

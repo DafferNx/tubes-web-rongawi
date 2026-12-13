@@ -8,6 +8,9 @@ const MAX_IMAGE_SIZE = 2 * 1024 * 1024; // Max 2MB
 export function useAddRecipe() {
   const [title, setTitle] = useState('');
   const [category, setCategory] = useState('');
+  const [cookingTime, setCookingTime] = useState('');
+  const [servings, setServings] = useState('');
+  const [difficulty, setDifficulty] = useState('Mudah');
   const [desc, setDesc] = useState('');
   const [ingredient, setIngredient] = useState(['']);
   const [steps, setSteps] = useState(['']);
@@ -85,6 +88,9 @@ export function useAddRecipe() {
       const result = await parseRecipeWithAi(aiInput.trim());
       if (result.title) setTitle(result.title);
       if (result.category) setCategory(result.category);
+      if (result.cookingTime) setCookingTime(result.cookingTime);
+      if (result.servings) setServings(String(result.servings));
+      if (result.difficulty) setDifficulty(result.difficulty);
       if (result.description) setDesc(result.description);
       if (Array.isArray(result.ingredients) && result.ingredients.length > 0) {
         setIngredient(result.ingredients);
@@ -162,6 +168,9 @@ export function useAddRecipe() {
 
   const resetForm = () => {
     setTitle('');
+    setCookingTime('');
+    setServings('');
+    setDifficulty('Mudah');
     setDesc('');
     setIngredient(['']);
     setSteps(['']);
@@ -180,12 +189,18 @@ export function useAddRecipe() {
   const submitRecipe = async () => {
     if (!validateForm()) return;
 
+    const parsedServings = Number(servings);
     const recipeData = {
       title: title.trim(),
       category,
       description: desc.trim(),
       ingredients: ingredient.map((item) => item.trim()).filter(Boolean),
       steps: steps.map((item) => item.trim()).filter(Boolean),
+      ...(cookingTime.trim() ? { cookingTime: cookingTime.trim() } : {}),
+      ...(servings !== '' && Number.isInteger(parsedServings) && parsedServings >= 1
+        ? { servings: parsedServings }
+        : {}),
+      ...(difficulty ? { difficulty } : {}),
       ...(image ? { imageUrl: image.name } : {}),
     };
 
@@ -220,6 +235,12 @@ export function useAddRecipe() {
     setTitle,
     category,
     setCategory,
+    cookingTime,
+    setCookingTime,
+    servings,
+    setServings,
+    difficulty,
+    setDifficulty,
     desc,
     setDesc,
     ingredient,
