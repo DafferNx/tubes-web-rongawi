@@ -1,0 +1,15 @@
+.field {
+  caret-color: var(--color-green-800);
+  transition: border-color 150ms ease;
+}
+
+.field:focus {
+  border-color: var(--color-green-800);
+  outline: 2px solid var(--color-green-800);
+  outline-offset: -2px;
+}
+
+.field:-webkit-autofill,
+.field:-webkit-autofill:is(:hover, :focus, :active) {
+  -webkit-text-fill-color: var(--color-green-950) !important;
+}

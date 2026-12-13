@@ -12,7 +12,9 @@ export class AiController {
   @Post('suggest-by-ingredients')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Sarankan kata kunci resep dari bahan yang tersedia' })
-  @ApiResponse({ status: 200, schema: { example: { suggestions: ['Ayam goreng', 'Telur dadar'] } } })
+  @ApiResponse({ status: 200, schema: { example: {
+    suggestions: ['Ayam goreng', 'Telur dadar'], matches: ['Sate Ayam Madura'],
+  } } })
   @ApiResponse({ status: 400, description: 'Daftar bahan tidak valid.' })
   @ApiResponse({ status: 502, description: 'Gagal memproses saran AI.' })
   suggestByIngredients(@Body() dto: SuggestIngredientsDto) {

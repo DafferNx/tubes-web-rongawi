@@ -1,6 +1,6 @@
 import * as Select from '@radix-ui/react-select';
 import { useEffect, useState } from 'react';
-import { getCategories } from '@/features/add-recipe/api/addRecipeApi';
+import { getSearchCategories } from '../api/searchRecipes';
 
 // shadcn Select: adaptasi Radix Select untuk filter kategori.
 export default function CategoryDropdown({ value, onChange }) {
@@ -8,11 +8,11 @@ export default function CategoryDropdown({ value, onChange }) {
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
-    let active = true;
-    getCategories()
-      .then((items) => { if (active) setCategories(items.map(item => item.name)); })
-      .catch(() => { if (active) setCategories(null); });
-    return () => { active = false; };
+    const controller = new AbortController();
+    getSearchCategories(controller.signal)
+      .then(items => { if (!controller.signal.aborted) setCategories(items); })
+      .catch(() => { if (!controller.signal.aborted) setCategories(null); });
+    return () => controller.abort();
   }, [attempt]);
 
   if (!categories) {
