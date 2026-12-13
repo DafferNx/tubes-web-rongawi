@@ -63,8 +63,10 @@ export class RecipesService {
     return null;
   }
 
-  async create(dto: CreateRecipeDto) {
-    const authorId = await this.resolveAuthorId(dto.authorId);
+  async create(dto: CreateRecipeDto, authenticatedUserId?: number) {
+    const authorId = await this.resolveAuthorId(
+      authenticatedUserId ?? dto.authorId,
+    );
     const categoryId = await this.resolveCategoryId(
       dto.categoryId,
       dto.category,

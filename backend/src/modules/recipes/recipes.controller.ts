@@ -10,8 +10,13 @@ import {
   Patch,
   Post,
   Query,
+  Req,
+  UseGuards,
 } from '@nestjs/common';
-import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { Request } from 'express';
+import { JwtAuthGuard } from '../auth/jwt-auth.guard';
+import { AuthenticatedUser } from '../auth/jwt.strategy';
 import { CreateRecipeDto } from './dto/create-recipe.dto';
 import { HomeRecipesQueryDto } from './dto/home-recipes-query.dto';
 import { QueryRecipesDto } from './dto/query-recipes.dto';
@@ -24,12 +29,18 @@ export class RecipesController {
   constructor(private readonly recipesService: RecipesService) {}
 
   @Post()
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
   @HttpCode(HttpStatus.CREATED)
-  @ApiOperation({ summary: 'Tambah resep baru ke database Neon' })
+  @ApiOperation({ summary: 'Tambah resep baru ke database Neon (wajib login)' })
   @ApiResponse({ status: 201, description: 'Resep berhasil dibuat.' })
   @ApiResponse({ status: 400, description: 'Data input tidak valid.' })
-  create(@Body() createRecipeDto: CreateRecipeDto) {
-    return this.recipesService.create(createRecipeDto);
+  @ApiResponse({ status: 401, description: 'Harus login terlebih dahulu.' })
+  create(
+    @Req() request: Request & { user: AuthenticatedUser },
+    @Body() createRecipeDto: CreateRecipeDto,
+  ) {
+    return this.recipesService.create(createRecipeDto, request.user.id);
   }
 
   @Get()

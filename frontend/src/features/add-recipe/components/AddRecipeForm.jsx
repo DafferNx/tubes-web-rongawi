@@ -1,4 +1,5 @@
 'use client';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { DynamicInput } from './DynamicInput';
 import { useAddRecipe } from '../hooks/useAddRecipe';
@@ -6,6 +7,12 @@ import { ErrorAlert } from '@/shared/ui/ErrorAlert';
 import { StatusModal } from '@/shared/ui/StatusModal';
 
 export function AddRecipeForm() {
+  const [isAuthenticated, setIsAuthenticated] = useState(null);
+
+  useEffect(() => {
+    setIsAuthenticated(Boolean(window.localStorage.getItem('auth-token')));
+  }, []);
+
   const {
     title,
     setTitle,
@@ -43,6 +50,23 @@ export function AddRecipeForm() {
     submitRecipe,
     closeModal,
   } = useAddRecipe();
+
+  if (isAuthenticated === false) {
+    return (
+      <section className="mx-4 sm:mx-auto mt-10 mb-12 max-w-xl rounded-xl border border-gray-100 bg-white p-8 text-center text-gray-800 shadow-lg">
+        <h1 className="mb-3 text-2xl font-bold text-green-800">Login Diperlukan</h1>
+        <p className="mb-6 text-sm text-gray-600">
+          Silakan masuk ke akun Anda terlebih dahulu untuk menulis dan membagikan resep baru.
+        </p>
+        <Link
+          href="/login"
+          className="inline-flex items-center justify-center rounded-md bg-green-800 px-6 py-2.5 text-sm font-bold text-white transition-colors hover:bg-green-900"
+        >
+          Masuk ke Akun
+        </Link>
+      </section>
+    );
+  }
 
   return (
     <section

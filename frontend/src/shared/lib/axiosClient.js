@@ -8,6 +8,17 @@ export const axiosClient = axios.create({
   },
 });
 
+axiosClient.interceptors.request.use((config) => {
+  if (typeof window !== 'undefined') {
+    const token = window.localStorage.getItem('auth-token');
+    if (token) {
+      config.headers = config.headers || {};
+      config.headers.Authorization = `Bearer ${token}`;
+    }
+  }
+  return config;
+});
+
 // Pesan Error
 export function getErrorMessage(error) {
   if (axios.isAxiosError(error)) {
@@ -18,6 +29,9 @@ export function getErrorMessage(error) {
       return 'Tidak dapat terhubung ke server. Pastikan koneksi internet Anda aktif.';
     }
     const status = error.response.status;
+    if (status === 401) {
+      return 'Sesi Anda belum aktif atau sudah berakhir. Silakan login terlebih dahulu.';
+    }
     if (status === 400) {
       return 'Data resep yang dikirim tidak valid. Mohon periksa kembali isian form Anda.';
     }
