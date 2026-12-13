@@ -2,7 +2,6 @@ import Link from 'next/link';
 import { Badge } from '@/shared/ui/SearchPrimitives';
 
 const ICONS = {
-  star: 'm12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3Z',
   eye: 'M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6-10-6-10-6Zm13 0a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z',
   clock: 'M12 7v5l3 2m6-2a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z',
   users: 'M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4 21v-2a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v2',
@@ -24,12 +23,23 @@ function MetaItem({ icon, label, value }) {
   );
 }
 
+function formatCookingTime(value) {
+  if (value === null || value === undefined || value === '') return '-';
+  return /^\d+$/.test(String(value)) ? `${value} menit` : String(value);
+}
+
+function getImageSrc(imageUrl) {
+  if (typeof imageUrl === 'string' && (imageUrl.startsWith('http') || imageUrl.startsWith('/'))) {
+    return imageUrl;
+  }
+  return '/food-login.jpg';
+}
+
 export function RecipeHero({ recipe }) {
   const meta = [
-    { icon: 'clock', label: 'Waktu', value: `${recipe.duration} menit` },
-    { icon: 'users', label: 'Porsi', value: `${recipe.servings} orang` },
-    { icon: 'flame', label: 'Tingkat', value: recipe.difficulty },
-    { icon: 'star', label: 'Rating', value: recipe.rating.toLocaleString('id-ID') },
+    { icon: 'clock', label: 'Waktu', value: formatCookingTime(recipe.cookingTime) },
+    { icon: 'users', label: 'Porsi', value: recipe.servings ? `${recipe.servings} orang` : '-' },
+    { icon: 'flame', label: 'Tingkat', value: recipe.difficulty || '-' },
     { icon: 'eye', label: 'Dilihat', value: recipe.views.toLocaleString('id-ID') },
   ];
 
@@ -61,7 +71,7 @@ export function RecipeHero({ recipe }) {
 
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src={`https://images.unsplash.com/${recipe.image}?auto=format&fit=crop&w=1100&h=760&q=80`}
+          src={getImageSrc(recipe.imageUrl)}
           alt={`Hidangan ${recipe.name}`}
           width={1100}
           height={760}
@@ -69,7 +79,7 @@ export function RecipeHero({ recipe }) {
         />
       </div>
 
-      <ul className="mt-8 grid grid-cols-2 divide-green-100 overflow-hidden rounded-2xl border border-green-100 bg-white sm:grid-cols-3 lg:grid-cols-5 lg:divide-x [&>li]:border-b [&>li]:border-green-100 lg:[&>li]:border-b-0">
+      <ul className="mt-8 grid grid-cols-2 divide-green-100 overflow-hidden rounded-2xl border border-green-100 bg-white sm:grid-cols-3 lg:grid-cols-4 lg:divide-x [&>li]:border-b [&>li]:border-green-100 lg:[&>li]:border-b-0">
         {meta.map((item) => <MetaItem key={item.label} {...item} />)}
       </ul>
     </header>

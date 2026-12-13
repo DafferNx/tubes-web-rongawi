@@ -10,8 +10,8 @@ import {
   MinLength,
 } from 'class-validator';
 
-export class CreateCommentDto {
-  @ApiProperty({ example: 'Resepnya gampang diikuti, nasi gorengnya wangi banget!' })
+export class CreateCommentDto {  
+  @ApiProperty({ example: 'Resepnya gampang diikuti dan rasanya enak banget!' })
   @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
   @IsString()
   @IsNotEmpty({ message: 'Komentar wajib diisi.' })

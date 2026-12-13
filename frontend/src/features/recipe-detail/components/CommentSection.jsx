@@ -1,5 +1,5 @@
 'use client';
-import { useComments, NAME_MAX, TEXT_MAX } from '../hooks/useComments';
+import { useComments, TEXT_MAX } from '../hooks/useComments';
 import { ErrorAlert } from '@/shared/ui/ErrorAlert';
 import { Skeleton } from '@/shared/ui/SearchPrimitives';
 
@@ -79,20 +79,6 @@ export function CommentSection({ recipeId }) {
 
         <form onSubmit={submit} noValidate className="h-fit space-y-4 rounded-2xl border border-green-100 bg-green-50/60 p-5">
           <h3 className="font-semibold text-green-950">Tulis komentar</h3>
-
-          <Field id="komentar-nama" label="Nama" error={fieldErrors.user}>
-            <input
-              id="komentar-nama"
-              type="text"
-              maxLength={NAME_MAX + 10}
-              autoComplete="nickname"
-              value={form.user}
-              onChange={(e) => updateField('user', e.target.value)}
-              aria-invalid={Boolean(fieldErrors.user)}
-              aria-describedby="komentar-nama-error"
-              className={inputClass(fieldErrors.user)}
-            />
-          </Field>
 
           <Field id="komentar-isi" label="Komentar" error={fieldErrors.text} hint={`${form.text.length}/${TEXT_MAX}`}>
             <textarea

@@ -4,21 +4,21 @@ import axios from 'axios';
 import { getErrorMessage } from '@/shared/lib/axiosClient';
 import { getComments, postComment } from '../api/recipeDetailApi';
 
-export const NAME_MAX = 30;
 export const TEXT_MAX = 500;
 
-export function validateComment({ user, text }) {
+export function validateComment({ text }) {
   const errors = {};
-  const name = user.trim();
   const body = text.trim();
-  if (!name) errors.user = 'Nama wajib diisi.';
-  else if (name.length < 2) errors.user = 'Nama minimal 2 karakter.';
-  else if (name.length > NAME_MAX) errors.user = `Nama maksimal ${NAME_MAX} karakter.`;
-
   if (!body) errors.text = 'Komentar wajib diisi.';
   else if (body.length < 3) errors.text = 'Komentar minimal 3 karakter.';
   else if (body.length > TEXT_MAX) errors.text = `Komentar maksimal ${TEXT_MAX} karakter.`;
   return errors;
+}
+
+function getBackendMessage(error) {
+  const message = error.response?.data?.message;
+  if (Array.isArray(message)) return message[0];
+  return typeof message === 'string' ? message : '';
 }
 
 export function useComments(recipeId) {
@@ -27,7 +27,7 @@ export function useComments(recipeId) {
   const [loadError, setLoadError] = useState('');
   const [attempt, setAttempt] = useState(0);
 
-  const [form, setForm] = useState({ user: '', text: '' });
+  const [form, setForm] = useState({ text: '' });
   const [fieldErrors, setFieldErrors] = useState({});
   const [submitError, setSubmitError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -71,16 +71,13 @@ export function useComments(recipeId) {
 
     setIsSubmitting(true);
     try {
-      const created = await postComment(recipeId, {
-        user: form.user.trim(),
-        text: form.text.trim(),
-      });
-      setComments((prev) => [...prev, created]);
-      setForm((prev) => ({ ...prev, text: '' }));
+      const created = await postComment(recipeId, { text: form.text.trim() });
+      setComments((prev) => [created, ...prev]);
+      setForm({ text: '' });
       setJustPosted(true);
     } catch (error) {
       setSubmitError(error.response?.status === 400
-        ? error.response.data?.message || 'Komentar tidak valid.'
+        ? getBackendMessage(error) || 'Komentar tidak valid.'
         : getErrorMessage(error));
     } finally {
       setIsSubmitting(false);
