@@ -8,6 +8,7 @@ import { Button } from '@/shared/ui/Button';
 const baseMenus = [
   { href: '/', label: 'Beranda', icon: 'm3 10 9-7 9 7v10h-6v-6H9v6H3Z' },
   { href: '/search', label: 'Jelajah Resep', icon: 'M16 10a6 6 0 1 1-12 0 6 6 0 0 1 12 0Zm-2 4 6 6' },
+  { href: '/account', label: 'Akun & AI', icon: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z', requiresAuth: true },
   { href: '/add-recipe', label: 'Tulis Resep', icon: 'M12 5v14M5 12h14', requiresAuth: true, mobileOnly: true },
   { href: '/profile', label: 'Profil', icon: 'M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4 21v-2a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v2', requiresAuth: true, mobileOnly: true },
 ];
@@ -64,7 +65,7 @@ export default function Navbar() {
           <span>Ruang Resep<span className="text-green-700">.</span></span>
         </Link>
 
-        <ul className={`fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-30 mx-auto grid max-w-sm ${visibleMenus.length === 4 ? 'grid-cols-4' : 'grid-cols-2'} gap-1 rounded-2xl border border-green-100 bg-white p-1.5 shadow-lg lg:static lg:mx-0 lg:flex lg:h-full lg:max-w-none lg:items-stretch lg:gap-0 lg:justify-self-center lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none`}>
+        <ul className={`fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-30 mx-auto grid max-w-sm ${visibleMenus.length === 5 ? 'grid-cols-5' : 'grid-cols-2'} gap-1 rounded-2xl border border-green-100 bg-white p-1.5 shadow-lg lg:static lg:mx-0 lg:flex lg:h-full lg:max-w-none lg:items-stretch lg:gap-0 lg:justify-self-center lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none`}>
           {visibleMenus.map(({ href, label, icon, mobileOnly }) => (
             <li key={href} className={mobileOnly ? 'lg:hidden' : 'lg:flex lg:h-full'}>
               <Link
