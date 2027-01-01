@@ -5,6 +5,32 @@ import { getErrorMessage } from '@/shared/lib/axiosClient';
 
 const MAX_IMAGE_SIZE = 2 * 1024 * 1024; // Max 2MB
 
+function compressImageToDataUrl(file, maxWidth = 800, quality = 0.75) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Gagal membaca file gambar.'));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('File gambar tidak valid.'));
+      img.onload = () => {
+        const scale = img.width > maxWidth ? maxWidth / img.width : 1;
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          resolve(reader.result);
+          return;
+        }
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL('image/jpeg', quality));
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
 export function useAddRecipe() {
   const [title, setTitle] = useState('');
   const [category, setCategory] = useState('');
@@ -140,8 +166,8 @@ export function useAddRecipe() {
     return Object.keys(newErrors).length === 0;
   };
 
-  // Validasi dan preview foto
-  const handleImg = (e) => {
+  // Validasi, kompres, dan preview foto sebagai Base64 Data URL
+  const handleImg = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
@@ -161,9 +187,17 @@ export function useAddRecipe() {
       return;
     }
 
-    setErrors((prev) => ({ ...prev, photo: undefined }));
-    setImage(file);
-    setPreviewImg(URL.createObjectURL(file));
+    try {
+      const dataUrl = await compressImageToDataUrl(file);
+      setErrors((prev) => ({ ...prev, photo: undefined }));
+      setImage(file);
+      setPreviewImg(dataUrl);
+    } catch (error) {
+      setErrors((prev) => ({
+        ...prev,
+        photo: error.message || 'Gagal memproses gambar.',
+      }));
+    }
   };
 
   const resetForm = () => {
@@ -201,7 +235,7 @@ export function useAddRecipe() {
         ? { servings: parsedServings }
         : {}),
       ...(difficulty ? { difficulty } : {}),
-      ...(image ? { imageUrl: image.name } : {}),
+      ...(previewImg ? { imageUrl: previewImg } : {}),
     };
 
     setMessage('');
