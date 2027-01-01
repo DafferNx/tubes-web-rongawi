@@ -307,6 +307,12 @@ export class AiService {
       );
     }
 
+    if (response.status === 400) {
+      throw new BadRequestException(
+        'Permintaan tidak dapat diproses. Mohon masukkan catatan resep masakan yang valid.',
+      );
+    }
+
     if (!response.ok) {
       throw new BadGatewayException(
         `Layanan Groq AI mengembalikan error (Status ${response.status}).`,
@@ -318,9 +324,15 @@ export class AiService {
       const content = String(data.choices?.[0]?.message?.content || '').trim();
       const start = content.indexOf('{');
       const end = content.lastIndexOf('}');
-      const jsonText = start !== -1 && end !== -1 ? content.slice(start, end + 1) : content;
+      if (start === -1 || end === -1) {
+        throw new BadRequestException(
+          'Permintaan tidak dapat diproses. Mohon masukkan catatan resep masakan yang valid.',
+        );
+      }
+      const jsonText = content.slice(start, end + 1);
       return JSON.parse(jsonText) as T;
-    } catch {
+    } catch (error) {
+      if (error instanceof BadRequestException) throw error;
       throw new BadGatewayException('Format respons AI tidak valid. Silakan coba lagi.');
     }
   }

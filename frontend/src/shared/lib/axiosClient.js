@@ -29,11 +29,19 @@ export function getErrorMessage(error) {
       return 'Tidak dapat terhubung ke server. Pastikan koneksi internet Anda aktif.';
     }
     const status = error.response.status;
+    const serverMessage = error.response.data?.message;
+    const formattedServerMessage = Array.isArray(serverMessage)
+      ? serverMessage.join(' ')
+      : serverMessage;
+
     if (status === 401) {
       return 'Sesi Anda belum aktif atau sudah berakhir. Silakan login terlebih dahulu.';
     }
     if (status === 400) {
-      return 'Data resep yang dikirim tidak valid. Mohon periksa kembali isian form Anda.';
+      return (
+        formattedServerMessage ||
+        'Data resep yang dikirim tidak valid. Mohon periksa kembali isian form Anda.'
+      );
     }
     if (status === 404) {
       return 'Endpoint atau data API tidak ditemukan (Error 404).';
@@ -41,9 +49,7 @@ export function getErrorMessage(error) {
     if (status >= 500) {
       return 'Terjadi gangguan pada server (Error 500). Silakan coba beberapa saat lagi.';
     }
-    const serverMessage = error.response.data?.message;
-    if (Array.isArray(serverMessage)) return serverMessage.join(' ');
-    return serverMessage || `Gagal memproses permintaan (Status: ${status}).`;
+    return formattedServerMessage || `Gagal memproses permintaan (Status: ${status}).`;
   }
 
   return error?.message || 'Terjadi kesalahan yang tidak diketahui. Silakan coba lagi.';
