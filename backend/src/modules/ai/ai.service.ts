@@ -276,9 +276,8 @@ export class AiService {
     const model =
       this.configService.get<string>('GROQ_MODEL') || this.model;
 
-    let response: Response;
-    try {
-      response = await fetch(this.groqUrl, {
+    const callGroq = (useJsonMode: boolean) =>
+      fetch(this.groqUrl, {
         method: 'POST',
         signal: AbortSignal.timeout(30000),
         headers: {
@@ -288,13 +287,20 @@ export class AiService {
         body: JSON.stringify({
           model,
           temperature: 0.3,
-          response_format: { type: 'json_object' },
+          ...(useJsonMode ? { response_format: { type: 'json_object' } } : {}),
           messages: [
             { role: 'system', content: systemPrompt },
             { role: 'user', content: rawText },
           ],
         }),
       });
+
+    let response: Response;
+    try {
+      response = await callGroq(true);
+      if (response.status === 400) {
+        response = await callGroq(false);
+      }
     } catch {
       throw new BadGatewayException(
         'Gagal terhubung ke layanan Groq AI. Periksa koneksi internet server.',
@@ -309,7 +315,11 @@ export class AiService {
 
     try {
       const data = await response.json();
-      return JSON.parse(data.choices[0].message.content) as T;
+      const content = String(data.choices?.[0]?.message?.content || '').trim();
+      const start = content.indexOf('{');
+      const end = content.lastIndexOf('}');
+      const jsonText = start !== -1 && end !== -1 ? content.slice(start, end + 1) : content;
+      return JSON.parse(jsonText) as T;
     } catch {
       throw new BadGatewayException('Format respons AI tidak valid. Silakan coba lagi.');
     }
